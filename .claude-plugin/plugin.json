@@ -1,0 +1,10 @@
+{
+  "name": "android-custom-skills",
+  "version": "0.1.0",
+  "description": "Frequently-used Android development skills for Claude Code",
+  "author": {
+    "name": "kez-lab",
+    "email": "kejprogramer0909@gmail.com"
+  },
+  "keywords": ["android", "jetpack-compose", "kotlin"]
+}
