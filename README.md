@@ -24,9 +24,29 @@ The script clones (or updates) the repo to `~/.claude/plugins/android-custom-ski
 
 ## Skills included
 
+### Compose / code
+
 | Skill | What it does |
 |---|---|
 | [`compose-preview`](skills/compose-preview/SKILL.md) | Generate Jetpack Compose `@Preview` functions and `PreviewParameterProvider` classes (light/dark, screen sizes, font scale, locale, dynamic color, parameterized previews). |
+
+### Android CLI workflows
+
+These wrap the [Google Android CLI](https://developer.android.com/cli) (`android` command) with workflow-level recipes — richer than the official `android-cli` skill, which is per-command reference.
+
+| Skill | What it does |
+|---|---|
+| [`android-cli-setup`](skills/android-cli-setup/SKILL.md) | Verify and bootstrap the `android` command (install, update, SDK path, `.androidrc`, `android init`). |
+| [`android-deploy`](skills/android-deploy/SKILL.md) | Build (Gradle) → discover APK paths (`describe`) → deploy (`run`) on a connected device or emulator. Handles split APKs and multi-device. |
+| [`android-emulator`](skills/android-emulator/SKILL.md) | Manage AVDs and required system images: install, create, start (with cold-boot wait), stop. |
+| [`android-screen`](skills/android-screen/SKILL.md) | Annotated screenshots + label-to-coordinate resolution for tap automation, plus structured `layout` snapshots and diffs. |
+| [`android-docs`](skills/android-docs/SKILL.md) | Look up Android best practices via the official Knowledge Base (`docs search` + `fetch kb://…`) before falling back to web search. |
+| [`android-scaffold`](skills/android-scaffold/SKILL.md) | Create new projects from official `android create` templates with dry-run preview and optional emulator-deploy chain. |
+
+### Git / collaboration
+
+| Skill | What it does |
+|---|---|
 | [`commit-message`](skills/commit-message/SKILL.md) | Draft commit messages following the project's chosen convention (Conventional Commits, Korean variant, Gitmoji, custom). |
 | [`pr-description`](skills/pr-description/SKILL.md) | Draft GitHub Pull Request titles and bodies (sections, checklist, screenshot policy, issue linking). |
 
@@ -74,6 +94,17 @@ If the file is missing the relevant section when a skill runs, the skill **asks 
     "previewLocation": "co-located",
     "defaultMultiPreview": "PreviewLightDark"
   },
+  "androidCli": {
+    "sdkPath": "/Users/me/Library/Android/sdk",
+    "preferredAgents": ["claude-code"],
+    "defaultDevice": "emulator-5554",
+    "defaultBuildVariant": "debug",
+    "defaultProfile": "medium_phone",
+    "systemImage": "system-images/android-34/google_apis/arm64-v8a",
+    "sdkChannel": "stable",
+    "defaultTemplate": "empty-activity-agp-9",
+    "defaultProjectsDir": "/Users/me/AndroidStudioProjects"
+  },
   "git": {
     "commitStyle": "conventional-ko",
     "commitPrefixes": ["feat", "fix", "refactor", "chore", "docs", "test", "perf", "build", "ci", "style"],
@@ -96,6 +127,20 @@ If the file is missing the relevant section when a skill runs, the skill **asks 
   }
 }
 ```
+
+#### `androidCli.*` keys
+
+| Key | Used by | Notes |
+|---|---|---|
+| `sdkPath` | `android-cli-setup` | Persisted in `.androidrc` as `--sdk=`. |
+| `preferredAgents` | `android-cli-setup` | Targets for `android init` / `skills add`. |
+| `defaultDevice` | `android-deploy` | Fallback `--device=` when multiple devices connected. |
+| `defaultBuildVariant` | `android-deploy` | `debug` or `release` — drives the Gradle task. |
+| `defaultProfile` | `android-emulator` | Profile for `android emulator create --profile=`. |
+| `systemImage` | `android-emulator` | System image package to ensure-installed before AVD create. |
+| `sdkChannel` | `android-emulator` | `stable` / `beta` / `canary`. |
+| `defaultTemplate` | `android-scaffold` | Template for `android create`. |
+| `defaultProjectsDir` | `android-scaffold` | Parent directory for new project output. |
 
 ### Tips
 
@@ -131,7 +176,6 @@ Candidates for future skills (not yet implemented):
 - `retrofit-api` — Retrofit service + DTO + Repository
 - `android-permissions` — Compose runtime permission handling
 - `proguard-rules` — Per-library R8 / ProGuard rule snippets
-- `adb-debug` — Common ADB diagnostic commands
 - `theme-material3` — Material3 `ColorScheme` / `Typography` generation
 - `release-signing` — Release keystore setup + version code bumping
 - `migrate-kapt-ksp` — KAPT → KSP migration (Hilt / Room / Moshi)
